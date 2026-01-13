@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Liens</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      padding: 20px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      background: #1db954;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .link {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .link-btn {
+      flex: 1;
+      background: #333;
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+    }
+    .delete-btn {
+      margin-left: 10px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 35px;
+      height: 35px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<h2>liens cnfans</h2>
+
+<input id="name" placeholder="Nom du bouton">
+<input id="url" placeholder="Lien">
+<button onclick="addLink()">Ajouter</button>
+
+<div id="links"></div>
+
+<script>
+  let links = JSON.parse(localStorage.getItem("links")) || [];
+  const linksDiv = document.getElementById("links");
+
+  function saveLinks() {
+    localStorage.setItem("links", JSON.stringify(links));
+  }
+
+  function renderLinks() {
+    linksDiv.innerHTML = "";
+    links.forEach((link, index) => {
+      const div = document.createElement("div");
+      div.className = "link";
+
+      const btn = document.createElement("button");
+      btn.className = "link-btn";
+      btn.innerText = link.name;
+      btn.onclick = () => window.open(link.url, "_blank");
+
+      const del = document.createElement("button");
+      del.className = "delete-btn";
+      del.innerText = "✕";
+      del.onclick = () => {
+        links.splice(index, 1);
+        saveLinks();
+        renderLinks();
+      };
+
+      div.appendChild(btn);
+      div.appendChild(del);
+      linksDiv.appendChild(div);
+    });
+  }
+
+  function addLink() {
+    const name = document.getElementById("name").value;
+    const url = document.getElementById("url").value;
+
+    if (!name || !url) return;
+
+    links.push({ name, url });
+    saveLinks();
+    renderLinks();
+
+    document.getElementById("name").value = "";
+    document.getElementById("url").value = "";
+  }
+
+  renderLinks();
+</script>
+
+</body>
+</html>
